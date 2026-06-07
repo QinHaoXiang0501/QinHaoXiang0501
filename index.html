@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QinHaoXiang</title>
+  <style>
+    /* ============================================
+       CSS Variables — Light & Dark
+       ============================================ */
+    :root {
+      --bg: #f9f6f0;
+      --bg-alt: #f0ece4;
+      --text: #2b2b2b;
+      --text-muted: #6b6b6b;
+      --accent: #c75b39;
+      --accent-soft: rgba(199, 91, 57, 0.08);
+      --border: rgba(0, 0, 0, 0.08);
+      --card-bg: #ffffff;
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.05);
+      --tag-bg: #ede8df;
+      --tag-text: #5a4a3a;
+      --divider: #e0dad0;
+      --grain-opacity: 0.03;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1a1816;
+      --bg-alt: #22201d;
+      --text: #e8e4dd;
+      --text-muted: #9b958a;
+      --accent: #e07b55;
+      --accent-soft: rgba(224, 123, 85, 0.1);
+      --border: rgba(255, 255, 255, 0.07);
+      --card-bg: #24221e;
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.15);
+      --tag-bg: #2d2a26;
+      --tag-text: #c5beb3;
+      --divider: #302d28;
+      --grain-opacity: 0.06;
+    }
+
+    /* ============================================
+       Reset & Base
+       ============================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Source Serif 4", "Noto Serif SC", "STSong", "SimSun", "Songti SC", Georgia, "Times New Roman", serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+      transition: background 0.4s ease, color 0.4s ease;
+      position: relative;
+    }
+
+    /* Grain texture overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 200px;
+      transition: opacity 0.4s ease;
+    }
+
+    /* ============================================
+       Layout
+       ============================================ */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ============================================
+       Header / Nav
+       ============================================ */
+    .nav {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 20px 0;
+      gap: 16px;
+    }
+
+    .theme-toggle {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+      transform: scale(1.05);
+    }
+
+    .theme-toggle .icon {
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+      position: absolute;
+    }
+
+    .theme-toggle .icon-sun { opacity: 1; transform: rotate(0deg) scale(1); }
+    .theme-toggle .icon-moon { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+
+    [data-theme="dark"] .theme-toggle .icon-sun { opacity: 0; transform: rotate(90deg) scale(0.5); }
+    [data-theme="dark"] .theme-toggle .icon-moon { opacity: 1; transform: rotate(0deg) scale(1); }
+
+    /* ============================================
+       Hero Section
+       ============================================ */
+    .hero {
+      padding: 60px 0 40px;
+      text-align: center;
+    }
+
+    .avatar-wrap {
+      display: inline-block;
+      position: relative;
+      margin-bottom: 32px;
+    }
+
+    .avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #d4c5b2, #b8a48e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      color: #fff;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.1);
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .avatar:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1), 0 16px 40px rgba(0,0,0,0.14);
+    }
+
+    .avatar-ring {
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      opacity: 0.3;
+      animation: ringPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(1); opacity: 0.25; }
+      50% { transform: scale(1.06); opacity: 0.5; }
+    }
+
+    .name {
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .tagline {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      font-style: italic;
+      letter-spacing: 0.01em;
+    }
+
+    /* ============================================
+       Section Styles
+       ============================================ */
+    .section {
+      padding: 36px 0;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      font-weight: 600;
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", monospace;
+    }
+
+    /* Divider */
+    .divider {
+      border: none;
+      height: 1px;
+      background: var(--divider);
+      margin: 0;
+      transition: background 0.4s ease;
+    }
+
+    /* ============================================
+       About / Bio
+       ============================================ */
+    .bio {
+      font-size: 1.05rem;
+      color: var(--text);
+      line-height: 1.9;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .bio p + p {
+      margin-top: 12px;
+    }
+
+    .bio .highlight {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ============================================
+       Skills
+       ============================================ */
+    .skills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .skill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 0.88rem;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", monospace;
+      font-weight: 500;
+      transition: all 0.25s ease;
+      border: 1px solid transparent;
+    }
+
+    .skill-tag:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--accent-soft);
+    }
+
+    .skill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.7;
+    }
+
+    /* ============================================
+       Projects
+       ============================================ */
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .project-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.3s ease;
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--accent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      border-radius: 0 0 2px 2px;
+    }
+
+    .project-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+      border-color: var(--accent);
+    }
+
+    .project-card:hover::before {
+      opacity: 1;
+    }
+
+    .project-icon {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .project-name {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .project-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .project-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: gap 0.25s ease;
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", monospace;
+    }
+
+    .project-link:hover {
+      gap: 10px;
+    }
+
+    .project-link .arrow {
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+
+    .project-link:hover .arrow {
+      transform: translateX(3px);
+    }
+
+    /* ============================================
+       Social Links
+       ============================================ */
+    .social-links {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", monospace;
+    }
+
+    .social-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px var(--accent-soft);
+    }
+
+    .social-link .social-icon {
+      font-size: 1.15rem;
+    }
+
+    /* ============================================
+       Footer
+       ============================================ */
+    .footer {
+      text-align: center;
+      padding: 40px 0;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .footer .heart {
+      color: var(--accent);
+      display: inline-block;
+      animation: heartbeat 1.5s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100%, 50% { transform: scale(1); }
+      25% { transform: scale(1.15); }
+      75% { transform: scale(1.1); }
+    }
+
+    /* ============================================
+       Entrance Animations
+       ============================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: revealUp 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+
+    @keyframes revealUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal-1 { animation-delay: 0.05s; }
+    .reveal-2 { animation-delay: 0.15s; }
+    .reveal-3 { animation-delay: 0.25s; }
+    .reveal-4 { animation-delay: 0.35s; }
+    .reveal-5 { animation-delay: 0.45s; }
+    .reveal-6 { animation-delay: 0.55s; }
+    .reveal-7 { animation-delay: 0.65s; }
+
+    /* ============================================
+       Responsive
+       ============================================ */
+    @media (max-width: 640px) {
+      .hero {
+        padding: 36px 0 28px;
+      }
+      .avatar {
+        width: 88px;
+        height: 88px;
+        font-size: 2.2rem;
+      }
+      .section {
+        padding: 24px 0;
+      }
+      .project-grid {
+        grid-template-columns: 1fr;
+      }
+      .social-links {
+        gap: 8px;
+      }
+      .social-link {
+        padding: 8px 16px;
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Nav -->
+    <nav class="nav">
+      <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+        <span class="icon icon-sun">☀️</span>
+        <span class="icon icon-moon">🌙</span>
+      </button>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero reveal reveal-1">
+      <div class="avatar-wrap">
+        <div class="avatar-ring"></div>
+        <div class="avatar">秦</div>
+      </div>
+      <h1 class="name">Qin HaoXiang</h1>
+      <p class="tagline">代码与思考，构建有意义的东西</p>
+    </header>
+
+    <hr class="divider">
+
+    <!-- About -->
+    <section class="section reveal reveal-2">
+      <h2 class="section-title">关于我</h2>
+      <div class="bio">
+        <p>
+          你好，我是 <span class="highlight">秦浩翔</span>——一个热爱技术、享受创造的开发者。
+        </p>
+        <p>
+          我专注于编写清晰、可维护的代码，相信好的软件应该像好的文字一样——简洁、有力、直指核心。工作之余，我喜欢探索新工具、阅读技术文章，偶尔也写写自己的小项目。
+        </p>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- Skills -->
+    <section class="section reveal reveal-3">
+      <h2 class="section-title">技能</h2>
+      <div class="skills-wrap">
+        <span class="skill-tag"><span class="skill-dot"></span>JavaScript</span>
+        <span class="skill-tag"><span class="skill-dot"></span>TypeScript</span>
+        <span class="skill-tag"><span class="skill-dot"></span>Python</span>
+        <span class="skill-tag"><span class="skill-dot"></span>React</span>
+        <span class="skill-tag"><span class="skill-dot"></span>Vue</span>
+        <span class="skill-tag"><span class="skill-dot"></span>Node.js</span>
+        <span class="skill-tag"><span class="skill-dot"></span>HTML/CSS</span>
+        <span class="skill-tag"><span class="skill-dot"></span>Git</span>
+        <span class="skill-tag"><span class="skill-dot"></span>SQL</span>
+        <span class="skill-tag"><span class="skill-dot"></span>Linux</span>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- Projects -->
+    <section class="section reveal reveal-4">
+      <h2 class="section-title">项目</h2>
+      <div class="project-grid">
+        <article class="project-card">
+          <span class="project-icon">📋</span>
+          <h3 class="project-name">项目一</h3>
+          <p class="project-desc">一个精心打磨的工具，解决了一个具体问题。代码干净，文档齐全。</p>
+          <a href="#" class="project-link">查看项目 <span class="arrow">→</span></a>
+        </article>
+        <article class="project-card">
+          <span class="project-icon">🔧</span>
+          <h3 class="project-name">项目二</h3>
+          <p class="project-desc">实验性的作品，探索了新的技术组合与交互方式。</p>
+          <a href="#" class="project-link">查看项目 <span class="arrow">→</span></a>
+        </article>
+        <article class="project-card">
+          <span class="project-icon">📝</span>
+          <h3 class="project-name">项目三</h3>
+          <p class="project-desc">开源贡献与学习笔记，持续更新中。</p>
+          <a href="#" class="project-link">查看项目 <span class="arrow">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- Social -->
+    <section class="section reveal reveal-5">
+      <h2 class="section-title">找到我</h2>
+      <div class="social-links">
+        <a href="https://github.com/QinHaoXiang0501" target="_blank" rel="noopener" class="social-link">
+          <span class="social-icon">🐙</span> GitHub
+        </a>
+        <a href="mailto:qinhaoxiang@example.com" class="social-link">
+          <span class="social-icon">✉️</span> Email
+        </a>
+        <a href="#" class="social-link">
+          <span class="social-icon">💬</span> Blog
+        </a>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer reveal reveal-7">
+      <p>Made with <span class="heart">♥</span> by Qin HaoXiang &copy; 2026</p>
+    </footer>
+
+  </div>
+
+  <!-- ============================================
+       Theme Toggle Script
+       ============================================ -->
+  <script>
+    (function() {
+      const html = document.documentElement;
+      const toggle = document.getElementById('themeToggle');
+
+      // Detect saved preference or system preference
+      const saved = localStorage.getItem('theme');
+      if (saved) {
+        html.setAttribute('data-theme', saved);
+      } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        html.setAttribute('data-theme', 'dark');
+      }
+
+      toggle.addEventListener('click', () => {
+        const current = html.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+      });
+    })();
+  </script>
+
+</body>
+</html>
